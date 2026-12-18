@@ -2,11 +2,11 @@ local F = {}
 
 THEATERS = require("theaters")
 
--- Converts decimal degrees (lat, lon) to DCS Cartesian {x, z}
-function F.DDToCCS(lat, lon, theaterName)
-  local params = THEATERS[theaterName]
+-- Converts decimal degrees (lat, lon) to DCS Cartesian {x, y}
+function F.DDToCCS(lat, lon, theater)
+  local params = theater
   if not params then
-    error("Unknown theater: " .. tostring(theaterName))
+    error("Unknown theater: " .. tostring(theater))
   end
 
   -- WGS84 Ellipsoid constants
@@ -54,49 +54,12 @@ function F.DDToCCS(lat, lon, theaterName)
     )
   )
 
-  -- Apply DCS origin offsets and map to DCS axes (x = North/South, z = East/West)
+  -- Apply DCS origin offsets and map to DCS axes (x = North/South, y = East/West)
   local dcs_x    = northing + params.false_northing
-  local dcs_z    = easting + params.false_easting
+  local dcs_y    = easting + params.false_easting
 
-  return { x = dcs_x, z = dcs_z }
+  return { x = dcs_x, y = dcs_y }
 end
 
-local navaidCount = 1
-function F.formatNavAidString(x, z, ident)
-  local navaid = '[' ..
-      navaidCount ..
-      ']={["type"] = "Default",["comment"]="",["callsignStr"]="' ..
-      ident ..
-      '",["id"]=' ..
-      navaidCount ..
-      ',["properties"]={["vnav"]=1,["scale"]=0,["vangle"]=0,["angle"]=0,["steer"]=2,},["y"]=' ..
-      z .. ',["x"]=' .. x .. ',},'
-  navaidCount = navaidCount + 1
-  return navaid
-end
-
-function F.parseAwy(line)
-  local awy = {start=nil, finish=nil}
-  awy.start, awy.finish = string.match(line, "(%S+)%s+%S+%s+%S+%s+(%S+)")
-  if awy.start == nil then return awy end
-  --[[
-  If lat == nil then that means that parseFixLine has reached a
-  line that does not contain any fix data
-  --]]
-  return awy
-end
-
-function F.parseFix(line)
-  local fix = { ident = nil, lat = nil, lon = nil }
-  fix.lat, fix.lon, fix.ident = string.match(line, "(%S+)%s+(%S+)%s+(%S+)")
-  if fix.lat == nil then return fix end
-  --[[
-  If lat == nil then that means that parseFixLine has reached a
-  line that does not contain any fix data
-  --]]
-  fix.lat = tonumber(fix.lat)
-  fix.lon = tonumber(fix.lon)
-  return fix
-end
 
 return F

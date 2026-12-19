@@ -8,6 +8,7 @@
 --   "PersianGulf": "+proj=tmerc +lat_0=0 +lon_0=57 +k_0=0.9996 +x_0=75755.99999999645 +y_0=-2894933.0000000377 +towgs84=0,0,0,0,0,0,0 +units=m +vunits=m +ellps=WGS84 +no_defs +axis=neu",
 --   "Normandy": "+proj=tmerc +lat_0=0 +lon_0=-3 +k_0=0.9996 +x_0=-195526.00000000204 +y_0=-5484812.999999951 +towgs84=0,0,0,0,0,0,0 +units=m +vunits=m +ellps=WGS84 +no_defs +axis=neu",
 --   "TheChannel": "+proj=tmerc +lat_0=0 +lon_0=3 +k_0=0.9996 +x_0=99376.00000000288 +y_0=-5636889.00000001 +towgs84=0,0,0,0,0,0,0 +units=m +vunits=m +ellps=WGS84 +no_defs +axis=neu"
+--   "GermanyColdWar": "+proj=tmerc +lat_0=0 +lon_0=21 +k_0=0.9996 +x_0=35427.62024041107 +y_0=-6061633.128620217 +towgs84=0,0,0,0,0,0,0 +units=m +vunits=m +ellps=WGS84 +no_defs +axis=neu",
 -- }
 
 local THEATERS = {
@@ -66,10 +67,10 @@ local THEATERS = {
             lon_min = nil
         }
     },
-    Germany = {
+    GermanyCW = {
         central_meridian = 21,
-        false_easting    = 35427.62024041107,
-        false_northing   = -6061633.128620217,
+        false_easting    = 35427.6157,
+        false_northing   = -6061633.1262,
         DD = {
             lat_max = 56.162244,
             lat_min = 47.940006,

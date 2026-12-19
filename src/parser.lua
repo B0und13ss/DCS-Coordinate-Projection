@@ -10,10 +10,9 @@ local F = {}
 ---@param lon? number
 ---@param x? number
 ---@param y? number
----@param theater? string
 ---@return table
 ---
-function F.newFixData(ident, enabled, lat, lon, x, y, theater)
+function F.newFixData(ident, enabled, lat, lon, x, y)
   local fixData = {
     ident = ident or nil,
     enabled = enabled or false,
@@ -24,7 +23,7 @@ function F.newFixData(ident, enabled, lat, lon, x, y, theater)
         y or nil,
   }
   if lat ~= nil then
-    local convertPair = convert.DDToCCS(lat, lon, theater)
+    local convertPair = convert.DDToCCS(lat, lon)
     fixData.x = convertPair.x
     fixData.y = convertPair.y
   end
@@ -87,9 +86,8 @@ end
 ---readFixDat will parse the earth_fix.dat file from the AIRAC release into the supplied datTable table.
 ---@param datTable table
 ---@param datFile string
----@param theater table
-function F.readFixDat(datTable, datFile, theater)
-  local limits = theater.DD
+function F.readFixDat(datTable, datFile)
+  local limits = THEATER.DD
   local file, err = io.open(datFile, "rb")
   if not file then
     print("Could not open file:" .. err)
@@ -111,7 +109,7 @@ function F.readFixDat(datTable, datFile, theater)
 
     -- Select only the wanted navdata
     if (fix.lat <= limits.lat_max and fix.lat >= limits.lat_min and fix.lon >= limits.lon_min and fix.lon <= limits.lon_max) then
-      local convertPair = convert.DDToCCS(fix.lat, fix.lon, theater)
+      local convertPair = convert.DDToCCS(fix.lat, fix.lon)
       fix.x = convertPair.x
       fix.y = convertPair.y
       datTable[fix.ident] = fix

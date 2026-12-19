@@ -5,7 +5,7 @@ Other projection paramters came from [dcs-projections](https://github.com/Jonath
 
 TODO
 ---
-> [ ] FEATURE TO ADD: MAKE THEATER SELECTION A FLAG THAT GETS SET FROM MAIN
+> [X] FEATURE TO ADD: MAKE THEATER SELECTION A FLAG THAT GETS SET FROM MAIN
 
 > [ ] FEATURE TO ADD: A METHOD THAT WILL PARSE VOR WAYPOINTS FROM earth_nav.dat
 

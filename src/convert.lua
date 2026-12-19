@@ -1,14 +1,20 @@
+local THEATERS = require("theaters")
 local F = {}
+THEATER = nil
 
-THEATERS = require("theaters")
+function F.setTheater(targetTheater)
+  THEATER = THEATERS[targetTheater]
 
--- Converts decimal degrees (lat, lon) to DCS Cartesian {x, y}
-function F.DDToCCS(lat, lon, theater)
-  local params = theater
-  if not params then
-    error("Unknown theater: " .. tostring(theater))
+  if not THEATER then
+    error("Unknown theater: " .. tostring(THEATER))
+    return nil
   end
 
+  return true
+end
+
+-- Converts decimal degrees (lat, lon) to DCS Cartesian {x, y}
+function F.DDToCCS(lat, lon)
   -- WGS84 Ellipsoid constants
   local a        = 6378137.0         -- Semi-major axis
   local f        = 1 / 298.257223563 -- Flattening
@@ -18,7 +24,7 @@ function F.DDToCCS(lat, lon, theater)
 
   local phi      = math.rad(lat)
   local lam      = math.rad(lon)
-  local lam0     = math.rad(params.central_meridian)
+  local lam0     = math.rad(THEATER.central_meridian)
 
   local sinPhi   = math.sin(phi)
   local cosPhi   = math.cos(phi)
@@ -55,8 +61,8 @@ function F.DDToCCS(lat, lon, theater)
   )
 
   -- Apply DCS origin offsets and map to DCS axes (x = North/South, y = East/West)
-  local dcs_x    = northing + params.false_northing
-  local dcs_y    = easting + params.false_easting
+  local dcs_x    = northing + THEATER.false_northing
+  local dcs_y    = easting + THEATER.false_easting
 
   return { x = dcs_x, y = dcs_y }
 end

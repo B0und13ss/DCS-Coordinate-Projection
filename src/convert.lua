@@ -10,11 +10,11 @@ function F.DDToCCS(lat, lon, theater)
   end
 
   -- WGS84 Ellipsoid constants
-  local a        = 6378137.0     -- Semi-major axis
+  local a        = 6378137.0         -- Semi-major axis
   local f        = 1 / 298.257223563 -- Flattening
-  local e2       = 2 * f - f * f -- First eccentricity squared
-  local ep2      = e2 / (1 - e2) -- Second eccentricity squared
-  local k0       = 0.9996        -- DCS scale factor
+  local e2       = 2 * f - f * f     -- First eccentricity squared
+  local ep2      = e2 / (1 - e2)     -- Second eccentricity squared
+  local k0       = 0.9996            -- DCS scale factor
 
   local phi      = math.rad(lat)
   local lam      = math.rad(lon)
@@ -60,6 +60,5 @@ function F.DDToCCS(lat, lon, theater)
 
   return { x = dcs_x, y = dcs_y }
 end
-
 
 return F

@@ -4,7 +4,7 @@ local convert = require("convert")
 local mizArchive = "..\\dcs_mission.miz"
 local navArchive = "..\\xplane12-native-2612-r2.zip"
 
-local mizDataFile = "../temp/mission"
+local mizDataFile = "./mission"
 local fixDataFile = "../temp/earth_fix.dat"
 local awyDataFile = "../temp/earth_awy.dat"
 local userFixFile = "../temp/user_fix.txt"
@@ -24,10 +24,11 @@ local function main()
   os.execute("tar -xvf " .. mizArchive .. " -C ..\\temp mission > NUL 2>&1")
   os.execute("tar -xvf " .. navArchive .. " -C ..\\temp earth_fix.dat > NUL 2>&1")
   os.execute("tar -xvf " .. navArchive .. " -C ..\\temp earth_awy.dat > NUL 2>&1")
+  os.execute("tar -xvf " .. navArchive .. " -C ..\\temp earth_nav.dat > NUL 2>&1")
 
   parser.readFixDat(fixData, fixDataFile)
-  parser.readNavDat(fixData, fixDataFile)
-  parser.enabcleAwy(fixData, awyDataFile)
+  parser.readNavDat(fixData, navDataFile)
+  parser.enableAwy(fixData, awyDataFile)
 
   local totalNavAids = parser.printNavAids(fixData)
 

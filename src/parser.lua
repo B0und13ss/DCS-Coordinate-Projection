@@ -1,4 +1,5 @@
 local convert = require("convert")
+local tacans = require("tacan")
 local F = {}
 
 ---newFixData is a function meant to act as a class creator for the fixData table.
@@ -127,11 +128,6 @@ end
 local function parseAwy(line)
   local awy = { start = nil, finish = nil }
   awy.start, awy.finish = string.match(line, "(%S+)%s+%S+%s+%S+%s+(%S+)")
-  if awy.start == nil then return awy end
-  --[[
-  If lat == nil then that means that parseFixLine has reached a
-  line that does not contain any fix data
-  --]]
   return awy
 end
 
@@ -170,7 +166,58 @@ function F.enableAwy(datTable, datFile)
   file:close()
 end
 
+local function parseNav(line)
+  local nav = F.newFixData()
+  local navType = nil
+  -- 3   9.037805556    7.285111111     1191    11630   130     -0.000  ABC ENRT DN ABUJA VOR/DME
+  navType, nav.lat, nav.lon, nav.frequency, nav.altitude, nav.ident = string.match(line,
+    "(%S+)%s+(%S+)%s+(%S+)%s+(%S+)%s+(%S+)%s+%S+%s+%S+%s+(%S+)[^%n]+")
+  nav.lat = tonumber(nav.lat)
+  nav.frequency = tonumber(nav.frequency)
+  nav.channel = tacans[nav.frequency]
+  nav.altitude = tonumber(nav.altitude)
+  nav.lat = tonumber(nav.lat)
+  nav.lon = tonumber(nav.lon)
+  nav.enabled = true
+  if navType ~= "3" then return 1 end
+  return nav
+end
 
+function F.readNavDat(datTable, datFile)
+  local limits = THEATER.DD
+  local file, err = io.open(datFile, "rb")
+  if not file then
+    print("Could not open file:" .. err)
+    return
+  end
+
+  -- Get to the first line of usable data
+  for i = 1, 3 do
+    local garbageLine = file:read("*line")
+  end
+
+
+  while true do
+    local nextLine = file:read("*line")
+    if not nextLine then break end
+    -- Check for end of file, if it is the end, break the loop
+    local nav = parseNav(nextLine)
+    if nav == nil then break end
+    -- If parseLine() returns nil that means it has reached the last parse-able line
+    if nav ~= 1 and nav ~= nil then
+      -- Select only the wanted navdata
+      if (nav.lat <= limits.lat_max and nav.lat >= limits.lat_min and nav.lon >= limits.lon_min and nav.lon <= limits.lon_max) then
+        local convertPair = convert.DDToCCS(nav.lat, nav.lon)
+        nav.x = convertPair.x
+        nav.y = convertPair.y
+        datTable[nav.ident] = nav
+      end
+    end
+  end
+
+  -- Cleanup
+  file:close()
+end
 
 --! TODO: Refactor this code to support custom waypoints that come from the .miz file.
 -- function F.enableMizFix(datTable, datFile)

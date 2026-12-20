@@ -1,10 +1,10 @@
 local parser = require("parser")
 local convert = require("convert")
 
-local mizArchive = "..\\dcs_mission.miz"
-local navArchive = "..\\xplane12-native-2612-r2.zip"
+local mizArchive = "..\\input\\seed_mission_482vOG_GER_v2.8.miz"
+local navArchive = "..\\input\\xplane12-native-2612-r2.zip"
 
-local mizDataFile = "./mission"
+local mizDataFile = "../temp/mission"
 local fixDataFile = "../temp/earth_fix.dat"
 local awyDataFile = "../temp/earth_awy.dat"
 local userFixFile = "../temp/user_fix.txt"

@@ -124,7 +124,7 @@ end
 ---It will return a table that contains the start and end of the airway
 ---@param line string
 ---@return table
-function F.parseAwy(line)
+local function parseAwy(line)
   local awy = { start = nil, finish = nil }
   awy.start, awy.finish = string.match(line, "(%S+)%s+%S+%s+%S+%s+(%S+)")
   if awy.start == nil then return awy end
@@ -155,7 +155,7 @@ function F.enableAwy(datTable, datFile)
     local nextLine = file:read("*line")
     if not nextLine then break end
     -- Check for end of file, if it is the end, break the loop
-    local awy = F.parseAwy(nextLine)
+    local awy = parseAwy(nextLine)
     if awy.start == nil then break end
     -- If parseLine() returns nil that means it has reached the last parse-able line
     if datTable[awy.start] ~= nil then
@@ -169,6 +169,8 @@ function F.enableAwy(datTable, datFile)
   -- Cleanup
   file:close()
 end
+
+
 
 --! TODO: Refactor this code to support custom waypoints that come from the .miz file.
 -- function F.enableMizFix(datTable, datFile)

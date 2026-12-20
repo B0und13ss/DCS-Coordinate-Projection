@@ -10,7 +10,6 @@ local awyDataFile = "../temp/earth_awy.dat"
 local userFixFile = "../temp/user_fix.txt"
 local navDataFile = "../temp/earth_nav.dat"
 
--- printableNavData is a table that holds the text strings required for miz injection
 local fixData = {}
 local navData = {}
 
@@ -27,7 +26,8 @@ local function main()
   os.execute("tar -xvf " .. navArchive .. " -C ..\\temp earth_awy.dat > NUL 2>&1")
 
   parser.readFixDat(fixData, fixDataFile)
-  parser.enableAwy(fixData, awyDataFile)
+  parser.readNavDat(fixData, fixDataFile)
+  parser.enabcleAwy(fixData, awyDataFile)
 
   local totalNavAids = parser.printNavAids(fixData)
 

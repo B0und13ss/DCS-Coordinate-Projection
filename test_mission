@@ -1,12 +1,37 @@
 mission =
 {
-	["hh"] = 0,
-	["prob"] = 100,
-	["enable"] = false,
-	["mmint"] = 1,
-	["id"] = "FAILURE_SNS_CABLE",
-	["mm"] = 0,
-	["multiline"] = "this is some \"text\"\\\
+	["maxDictId"] = 123,
+	["number"] = 0,
+	["boolean"] = false,
+	["multilineString"] = "this is some \"text\"\\\
 I am pretty sure I can process it,\\\
 I hope i can, process it",
-}
+	["emptyTable"] = {},
+	["subtable"] =
+	{
+		[1] = 0,
+		[2] = true,
+		[3] = "FAILURE_SNS_CABLE",
+		[4] = "this is some \"text\"\\\
+I am pretty sure I can process it,\\\
+I hope i can, process it",
+		[5] = {},
+		["subsubtable"] =
+		{
+			[1] = 0,
+			[2] = true,
+			[3] = "FAILURE_SNS_CABLE",
+			[4] = "this is some \"text\"\\\
+I am pretty sure I can process it,\\\
+I hope i can, process it",
+			[5] = {},
+		}, -- end of
+	}, -- end of
+	["string"] = "FAILURE_SNS_CABLE",
+	[1] =
+	{
+		["CLSID"] = "{MISSILE_R-73_APU-73}",
+	}, -- end of
+} -- end of
+
+-- coalition -> blue -> nav_points

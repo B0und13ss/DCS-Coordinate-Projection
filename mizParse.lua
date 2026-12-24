@@ -1,4 +1,86 @@
-local datFile = "./test_mission"
+local datFile = "./mission"
+
+local lineCount = 1
+
+local function readTable(file)
+  local table = {}
+  while true do
+    lineCount = lineCount + 1
+    local newLine = file:read()
+    -- print(lineCount .. ": " .. newLine)
+    if not newLine then break end
+
+    -- parsing flags
+    local newLineLen = newLine:len()
+    local isKey = newLine:find("%[")
+    local hasEnd = newLine:find(",", newLineLen)
+    local isString = newLine:find("\"", newLineLen - 1)
+    local isMultiline = newLine:find("\\", newLineLen)
+    local isEmptyTable = newLine:find("= {},")
+    local isEndOfTable = newLine:find("-- end of")
+    local isTable = newLine:find("=", newLineLen)
+
+    if isKey and hasEnd and isString then
+      local key, value = newLine:match("%[\"?([^\"]+)\"?%]%s=%s\"(.*)\"")
+      local newKey = tonumber(key)
+      if key:match("%d") and newKey then key = newKey end
+      table[key] = value
+      -- print(key .. ", " .. value)
+    end
+
+    if isKey and hasEnd and not isString and not isEmptyTable then
+      local key, value = newLine:match("%[\"?([^\"]+)\"?%]%s=%s([^,]+)")
+      local newKey = tonumber(key)
+      if key:match("%d") and newKey then key = newKey end
+      if value:match("%d") then
+        value = tonumber(value)
+      else
+        value = value == "true" and true or false
+      end
+      table[key] = value
+      -- print(key .. ", " .. tostring(value))
+    end
+
+    if isKey and isMultiline then
+      local key, value = newLine:match("%[\"?([^\"]+)\"?%]%s=%s\"([^\n]+)")
+      local newKey = tonumber(key)
+      if key:match("%d") and newKey then key = newKey end
+      while true do
+        local newMultiLine = file:read()
+        lineCount = lineCount + 1
+        -- print(newMultiLine)
+        if newMultiLine:find(",", newMultiLine:len()) then
+          value = value .. "\n" .. newMultiLine:match("(.*)\",$")
+          break
+        else
+          value = value .. "\n" .. newMultiLine
+        end
+      end
+      -- print(key .. ", " .. "\"" .. value .. "\"")
+      table[key] = value
+    end
+
+    if isKey and isEmptyTable then
+      local key = newLine:match("%[\"?([^\"]+)\"?%]")
+      local newKey = tonumber(key)
+      if key:match("%d") and newKey then key = newKey end
+      table[key] = {}
+    end
+
+    if isKey and isTable then
+      local key = newLine:match("%[\"?([^\"]+)\"?%]%s=")
+      local newKey = tonumber(key)
+      if key:match("%d") and newKey then key = newKey end
+      table[key] = readTable(file)
+    end
+
+    if isEndOfTable then break end
+  end
+
+  return table
+end
+
+
 
 local file, err = io.open(datFile, "rb")
 if not file then
@@ -6,44 +88,53 @@ if not file then
   return
 end
 
-local mission = {}
+local mission = readTable(file)
 
-while true do
-  local newLine = file:read()
-  if not newLine then break end
-  local newLineLen = newLine:len()
-  local isKey = newLine:find("%[")
-  local hasEnd = newLine:find(",", newLineLen)
-  local valueIsString = newLine:find("\"", newLineLen - 1)
-  local isMultiline = newLine:find("\\\\\\")
-  if isKey and hasEnd and valueIsString then
-    local key, value = newLine:match("%[\"(.*)\"%]%s=%s%\"(.*)%\"")
-    print(key .. ", " .. "\"" .. value .. "\"")
+file:close()
+
+
+
+local function tableLen(table)
+  local count = 0
+  for _ in pairs(table) do
+    count = count + 1
   end
-  if isKey and hasEnd and not valueIsString then
-    local key, value = newLine:match("%[\"(.*)\"%]%s=%s([^,]+)")
-    local isNum = value:match("%d")
-    if isNum then
-      value = tonumber(value)
-    else
-      value = value == "true" and true or false
+  return count
+end
+
+local function printTable(table, indent)
+  if not indent then indent = 1 end
+  local indentStr = string.rep("\t", indent)
+  for key, value in pairs(table) do
+    if type(key) == "string" then key = "\"" .. key .. "\"" end
+    if type(value) == "string" then
+      print(indentStr .. "[" .. key .. "] = " .. "\"" .. value .. "\",")
     end
-    print(key .. ", " .. tostring(value))
-  end
-  if isKey and isMultiline then
-    local key, value = newLine:match("%[\"(.*)\"%]%s=%s\"([^\n]+)")
-    while true do
-      local newMulitLine = file:read()
-      if newMulitLine:find(",", newMulitLine:len()) then
-        value = value .. "\n" .. newMulitLine:match("(.*)\",$")
-        break
+    if type(value) == "boolean" then
+      if value == true then value = "true" else value = "false" end
+      print(indentStr .. "[" .. key .. "] = " .. value .. ",")
+    end
+    if type(value) == "number" then
+      value = tostring(value)
+      print(indentStr .. "[" .. key .. "] = " .. value .. ",")
+    end
+    if type(value) == "table" then
+      local valueLen = tableLen(value)
+      if valueLen > 0 then
+        print(indentStr .. "[" .. key .. "] = \n" .. indentStr .. "{")
+        printTable(value, indent + 1)
+        print(indentStr .. "},")
       else
-        value = value .. "\n" .. newMulitLine
+        print(indentStr .. "[" .. key .. "] = {},")
       end
     end
-
-    print(key .. ", " .. "\"" .. value .. "\"")
   end
 end
 
-file:close()
+local function printMiz(table)
+  print("mission = \n{")
+  printTable(table)
+  print("}")
+end
+
+printMiz(mission)

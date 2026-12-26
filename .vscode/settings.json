@@ -1,0 +1,5 @@
+{
+  "code-runner.executorMap": {
+    "lua": "cd src && lua ./readNavData.lua && cd .."
+  }
+}

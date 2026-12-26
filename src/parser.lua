@@ -219,6 +219,10 @@ function F.readNavDat(datTable, datFile)
   file:close()
 end
 
+function F.loadNavDat(datTable, mizDat)
+
+end
+
 --! TODO: Refactor this code to support custom waypoints that come from the .miz file.
 -- function F.enableMizFix(datTable, datFile)
 --   local file, err = io.open(datFile, "rb")

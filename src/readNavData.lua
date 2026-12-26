@@ -41,9 +41,6 @@ local function main()
   local file = reader.openTableFile(mizDataFile)
   local missionData = reader.readTable(file)
 
-  -- parser.readFixDat(fixData, fixDataFile)
-  -- parser.readNavDat(fixData, navDataFile)
-  -- parser.enableAwy(fixData, awyDataFile)
 
   local targetFixes = { "ABDOB", "BADLI", "BEJOS", "BERGE", "BIGAA", "BRUTH", "CAPAK", "COPEC", "DECID", "FELGO", "FLEXS",
     "FODOR", "GEBSO", "GERKU", "INBUG", "IPTUD", "LEVPI", "LIRSU", "MAPIG", "MAVEP", "NESEE", "NTM.VOR", "NVO.VOR",
@@ -61,9 +58,14 @@ local function main()
     end
   end
 
-  reader.printTable(missionData["coalition"]["blue"]["nav_points"])
+  parser.readFixDat(fixData, fixDataFile)
+  parser.readNavDat(fixData, navDataFile)
+  parser.enableAwy(fixData, awyDataFile)
+  parser.loadNavDat(fixData, missionData)
 
-  -- reader.printMiz(missionData)
+  -- reader.printTable(missionData["coalition"]["blue"]["nav_points"])
+
+  reader.printMiz(missionData)
   reader.closeTableFile(file)
 
   -- local totalNavAids = parser.printNavAids(fixData)

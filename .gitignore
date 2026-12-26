@@ -1,2 +1,4 @@
 xplane12*
 *.miz
+temp
+.DS_store

@@ -1,9 +1,22 @@
-local datFile = "./mission"
+local M = {}
 
-local lineCount = 1
+function M.closeTableFile(file)
+  file:close()
+end
 
-local function readTable(file)
+function M.openTableFile(filePath)
+  local file, err = io.open(filePath, "rb")
+  if not file then
+    print("Could not open file:" .. err)
+    return nil
+  end
+  return file
+end
+
+function M.readTable(file)
   local table = {}
+  local lineCount = 0
+
   while true do
     lineCount = lineCount + 1
     local newLine = file:read()
@@ -18,14 +31,13 @@ local function readTable(file)
     local isMultiline = newLine:find("\\", newLineLen)
     local isEmptyTable = newLine:find("= {},")
     local isEndOfTable = newLine:find("-- end of")
-    local isTable = newLine:find("=", newLineLen)
+    local isTable = newLine:find("=", newLineLen - 1)
 
     if isKey and hasEnd and isString then
       local key, value = newLine:match("%[\"?([^\"]+)\"?%]%s=%s\"(.*)\"")
       local newKey = tonumber(key)
       if key:match("%d") and newKey then key = newKey end
       table[key] = value
-      -- print(key .. ", " .. value)
     end
 
     if isKey and hasEnd and not isString and not isEmptyTable then
@@ -35,7 +47,11 @@ local function readTable(file)
       if value:match("%d") then
         value = tonumber(value)
       else
-        value = value == "true" and true or false
+        if value == "nil" then
+          value = nil
+        else
+          value = value == "true" and true or false
+        end
       end
       table[key] = value
       -- print(key .. ", " .. tostring(value))
@@ -71,7 +87,8 @@ local function readTable(file)
       local key = newLine:match("%[\"?([^\"]+)\"?%]%s=")
       local newKey = tonumber(key)
       if key:match("%d") and newKey then key = newKey end
-      table[key] = readTable(file)
+      -- print("Entering table: " .. key)
+      table[key] = M.readTable(file)
     end
 
     if isEndOfTable then break end
@@ -79,20 +96,6 @@ local function readTable(file)
 
   return table
 end
-
-
-
-local file, err = io.open(datFile, "rb")
-if not file then
-  print("Could not open file:" .. err)
-  return
-end
-
-local mission = readTable(file)
-
-file:close()
-
-
 
 local function tableLen(table)
   local count = 0
@@ -102,7 +105,7 @@ local function tableLen(table)
   return count
 end
 
-local function printTable(table, indent)
+function M.printTable(table, indent)
   if not indent then indent = 1 end
   local indentStr = string.rep("\t", indent)
   for key, value in pairs(table) do
@@ -111,6 +114,7 @@ local function printTable(table, indent)
       print(indentStr .. "[" .. key .. "] = " .. "\"" .. value .. "\",")
     end
     if type(value) == "boolean" then
+      if value == nil then print(":::::NIL:::::") end
       if value == true then value = "true" else value = "false" end
       print(indentStr .. "[" .. key .. "] = " .. value .. ",")
     end
@@ -122,8 +126,8 @@ local function printTable(table, indent)
       local valueLen = tableLen(value)
       if valueLen > 0 then
         print(indentStr .. "[" .. key .. "] = \n" .. indentStr .. "{")
-        printTable(value, indent + 1)
-        print(indentStr .. "},")
+        M.printTable(value, indent + 1)
+        print(indentStr .. "}, -- end of ["..key.."]")
       else
         print(indentStr .. "[" .. key .. "] = {},")
       end
@@ -131,10 +135,10 @@ local function printTable(table, indent)
   end
 end
 
-local function printMiz(table)
-  print("mission = \n{")
-  printTable(table)
+function M.printMiz(table)
+  print("mission = \n{ ")
+  M.printTable(table)
   print("}")
 end
 
-printMiz(mission)
+return M

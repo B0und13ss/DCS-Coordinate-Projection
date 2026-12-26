@@ -7,6 +7,7 @@ mission =
 I am pretty sure I can process it,\\\
 I hope i can, process it",
 	["emptyTable"] = {},
+	["nilTable"] = nil,
 	["subtable"] =
 	{
 		[1] = 0,
@@ -16,22 +17,19 @@ I hope i can, process it",
 I am pretty sure I can process it,\\\
 I hope i can, process it",
 		[5] = {},
-		["subsubtable"] =
-		{
-			[1] = 0,
-			[2] = true,
-			[3] = "FAILURE_SNS_CABLE",
-			[4] = "this is some \"text\"\\\
-I am pretty sure I can process it,\\\
-I hope i can, process it",
-			[5] = {},
-		}, -- end of
 	}, -- end of
-	["string"] = "FAILURE_SNS_CABLE",
-	[1] =
+	["groundControl"] =
 	{
-		["CLSID"] = "{MISSILE_R-73_APU-73}",
+		["passwords"] =
+		{
+			["artillery_commander"] = {},
+			["instructor"] =
+			{
+				["blue"] = "o8LM9x5uEJr:xToslDJ3bRMJMaplXPFpxauOuT7ZOQq3xgb2oJkhkg8",
+				["red"] = "QxYfPCJAHpB:dxrYhfAfk-MKqj9Nwtt7pVEIM489TJQA4O5u4Zeifq4",
+			}, -- end of ["instructor"]
+			["observer"] = {},
+			["forward_observer"] = {},
+		}, -- end of ["passwords"]
 	}, -- end of
-} -- end of
-
--- coalition -> blue -> nav_points
+}    -- end of
